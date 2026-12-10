@@ -25,6 +25,20 @@ PACKAGES=(
 )
 ((WITH_BROWSER)) && PACKAGES+=(firefox)
 
+# The suckless tools live in their own repos, each pinned to a commit. To bump
+# one, push to its repo and paste the new commit here.
+SUCKLESS_URL=https://github.com/mscamargo
+declare -A SUCKLESS_PIN=(
+	[dwm]=534cbac5c15763f36e8e0da9b0f1bcae3a2fac74
+	[st]=462786efa8ce4d5f26530d95bc8362082809e66f
+	[dmenu]=aba247dd966bcf5330c0c47d85372be93d675b53
+	[slstatus]=ed0a349fd1d4b24ac6953eb2c2a708ad310055a9
+)
+# SUCKLESS_SRC=/path builds $SUCKLESS_SRC/<tool> as it is instead of the pinned
+# commits. vm/serve.sh bundles local checkouts as suckless/, used if present.
+SUCKLESS_SRC=${SUCKLESS_SRC:-}
+[[ -z $SUCKLESS_SRC && -d $REPO/suckless ]] && SUCKLESS_SRC=$REPO/suckless
+
 log() { printf '\n\e[1;36m==> %s\e[0m\n' "$*"; }
 
 [[ $EUID -eq 0 ]] || { echo "rice.sh must run as root" >&2; exit 1; }
@@ -34,10 +48,30 @@ HOME_DIR=$(getent passwd "$USERNAME" | cut -d: -f6)
 log "Installing packages"
 pacman -S --needed --noconfirm "${PACKAGES[@]}"
 
-log "Building suckless tools (dwm, st, dmenu, slstatus)"
+as_user() { runuser -u "$USERNAME" -- "$@"; }
+
+if [[ -n $SUCKLESS_SRC ]]; then
+	log "Building suckless tools from $SUCKLESS_SRC"
+else
+	log "Building suckless tools at their pinned commits in ~/.local/src"
+fi
 for tool in dwm st dmenu slstatus; do
-	make -C "$REPO/suckless/$tool" clean install >/dev/null
-	make -C "$REPO/suckless/$tool" clean >/dev/null
+	if [[ -n $SUCKLESS_SRC ]]; then
+		src=$SUCKLESS_SRC/$tool
+		make -C "$src" clean install >/dev/null
+		make -C "$src" clean >/dev/null
+		continue
+	fi
+	src=$HOME_DIR/.local/src/$tool
+	if [[ ! -d $src/.git ]]; then
+		as_user mkdir -p "$HOME_DIR/.local/src"
+		as_user git clone -q "$SUCKLESS_URL/$tool.git" "$src"
+	fi
+	as_user git -C "$src" fetch -q origin
+	as_user git -C "$src" checkout -q "${SUCKLESS_PIN[$tool]}"
+	as_user make -C "$src" clean all >/dev/null
+	make -C "$src" install >/dev/null
+	as_user make -C "$src" clean >/dev/null
 done
 
 log "Applying system config"

@@ -87,7 +87,6 @@ environment:
 
 ## Changing the rice
 
-The patched suckless sources live in `suckless/`, with `config.h` committed.
 On the installed system the repo is at `~/marc-os`. Edit it there, then
 re-apply the rice:
 
@@ -95,9 +94,27 @@ re-apply the rice:
 sudo ~/marc-os/rice.sh $USER
 ```
 
+The suckless tools have their own repos, forked from git.suckless.org, with
+each patch and `config.h` as a separate commit on top of the upstream release:
+[dwm](https://github.com/mscamargo/dwm), [st](https://github.com/mscamargo/st),
+[dmenu](https://github.com/mscamargo/dmenu) and
+[slstatus](https://github.com/mscamargo/slstatus). `rice.sh` clones them into
+`~/.local/src` and builds the commits pinned in `SUCKLESS_PIN`.
+
+To change one, commit and push in its repo, then paste the new commit into
+`SUCKLESS_PIN` and re-run `rice.sh`. To try changes before pushing, point
+`SUCKLESS_SRC` at a folder with all four checkouts:
+
+```sh
+sudo SUCKLESS_SRC=$HOME/.local/src ~/marc-os/rice.sh $USER   # on marc-os
+SUCKLESS_SRC=~/src vm/serve.sh                               # in the VM
+```
+
 Patches already applied: dwm `attachbottom`, `pertag`, `hide_vacant_tags`,
 `vanitygaps`; st `scrollback`, `scrollback-mouse`, `anysize`; dmenu `center`,
 `border`. slstatus reports RAM as `total - available`, the same as `free`.
+New upstream releases are merged into the forks, never rebased, so old pins
+keep working.
 
 ## How it stays under 256 MB
 
@@ -126,8 +143,7 @@ load the kernel.
 
 ```
 install.sh   live ISO → partitions → pacstrap → config → bootloader → rice.sh
-rice.sh      packages, suckless builds, rootfs/ and dotfiles/ (re-runnable)
-suckless/    patched dwm, st, dmenu, slstatus
+rice.sh      packages, pinned suckless builds, rootfs/ and dotfiles/ (re-runnable)
 rootfs/      files copied to / (keyboard, network, journald, sudo, issue)
 dotfiles/    files copied to ~ (bash, xinitrc, nvim, lf, btop)
 vm/          host helpers: serve, create/destroy VM, screenshot, type keys
