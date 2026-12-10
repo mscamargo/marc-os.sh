@@ -5,6 +5,7 @@
 #
 #   vm/serve.sh                      # for a normal, interactive install
 #   MARC_PASSWORD=xxx vm/serve.sh    # also serve autorun.sh for vm/create-vm.sh --auto
+#   SUCKLESS_SRC=~/src vm/serve.sh   # build ~/src/{dwm,st,dmenu,slstatus} instead of the pins
 #
 # The tarball is a snapshot taken at start: restart after editing the repo.
 set -euo pipefail
@@ -13,9 +14,16 @@ PORT=${PORT:-8000}
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 
-tar -czf "$OUT/marc-os.tar.gz" -C "$REPO" \
+tar -cf "$OUT/marc-os.tar" -C "$REPO" \
 	--exclude=./.git --exclude=./iso --exclude=./vm/boot --exclude=./vm/screens \
 	--exclude='./vm/*.qcow2' --exclude='./vm/*.log' .
+if [[ -n ${SUCKLESS_SRC:-} ]]; then
+	# test unpushed suckless changes: rice.sh builds a bundled suckless/ as is
+	tar -rf "$OUT/marc-os.tar" -C "$SUCKLESS_SRC" --exclude=.git \
+		--transform 's,^,./suckless/,' dwm st dmenu slstatus
+	echo "Bundling suckless sources from $SUCKLESS_SRC"
+fi
+gzip "$OUT/marc-os.tar"
 cp "$REPO/install.sh" "$OUT/install.sh"
 
 if [[ -n ${MARC_PASSWORD:-} ]]; then

@@ -51,7 +51,7 @@ fi
 
 # ----------------------------------------------------------------- source ---
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]:-.}")" 2>/dev/null && pwd || true)
-if [[ -f $SCRIPT_DIR/rice.sh && -d $SCRIPT_DIR/suckless ]]; then
+if [[ -f $SCRIPT_DIR/rice.sh && -d $SCRIPT_DIR/rootfs ]]; then
 	SRC_DIR=$SCRIPT_DIR
 else
 	log "Downloading marc-os from $MARC_SRC"
