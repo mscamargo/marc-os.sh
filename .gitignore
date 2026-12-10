@@ -1,0 +1,6 @@
+# large or machine-local files
+iso/
+vm/*.qcow2
+vm/*.log
+vm/screens/
+vm/boot/

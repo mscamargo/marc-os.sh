@@ -1,0 +1,11 @@
+# marc-os lf
+set hidden
+set drawbox
+set ratios 1:2:3
+set scrolloff 5
+set info size
+set cursorpreviewfmt "\033[7m"
+
+map <enter> open
+map D delete
+map . set hidden!
