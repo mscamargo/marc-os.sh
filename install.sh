@@ -23,8 +23,8 @@ AUTO_POWEROFF=${AUTO_POWEROFF:-0}
 export WITH_BROWSER=${WITH_BROWSER:-0}
 
 # gruvbox palette for the kernel console (colors from the first boot message)
-PALETTE=(282828 ea6962 a9b665 d8a657 7daea3 d3869b 89b482 d4be98
-         665c54 ea6962 a9b665 d8a657 7daea3 d3869b 89b482 d4be98)
+PALETTE=(282828 cc241d 98971a d79921 458588 b16286 689d6a a89984
+         928374 fb4934 b8bb26 fabd2f 83a598 d3869b 8ec07c ebdbb2)
 
 log() { printf '\n\e[1;36m==> %s\e[0m\n' "$*"; }
 die() { printf '\e[1;31merror:\e[0m %s\n' "$*" >&2; exit 1; }

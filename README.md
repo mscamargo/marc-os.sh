@@ -1,7 +1,7 @@
 # marc-os
 
 A bare-bones riced Arch Linux: dwm, st, dmenu and slstatus, themed with the
-Omarchy gruvbox palette. It uses **under 256 MB of RAM** after login (the
+classic gruvbox palette. It uses **under 256 MB of RAM** after login (the
 `used` column of `free -m`, idle with one terminal open).
 
 One script goes from the Arch live ISO to a riced desktop, so you can reinstall
