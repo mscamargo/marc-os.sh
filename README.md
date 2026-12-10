@@ -149,3 +149,7 @@ dotfiles/    files copied to ~ (bash, xinitrc, nvim, lf, btop)
 vm/          host helpers: serve, create/destroy VM, screenshot, type keys
 iso/         the Arch ISO (git-ignored)
 ```
+
+## License
+
+[MIT](LICENSE)
