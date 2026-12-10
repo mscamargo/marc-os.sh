@@ -95,32 +95,32 @@ unsigned int tabspaces = 8;
 
 /* Terminal colors (16 first used in escape sequence) */
 static const char *colorname[] = {
-	/* 8 normal colors (Omarchy gruvbox) */
+	/* 8 normal colors (classic gruvbox) */
 	"#282828",
-	"#ea6962",
-	"#a9b665",
-	"#d8a657",
-	"#7daea3",
-	"#d3869b",
-	"#89b482",
-	"#d4be98",
+	"#cc241d",
+	"#98971a",
+	"#d79921",
+	"#458588",
+	"#b16286",
+	"#689d6a",
+	"#a89984",
 
 	/* 8 bright colors */
-	"#665c54",
-	"#ea6962",
-	"#a9b665",
-	"#d8a657",
-	"#7daea3",
+	"#928374",
+	"#fb4934",
+	"#b8bb26",
+	"#fabd2f",
+	"#83a598",
 	"#d3869b",
-	"#89b482",
-	"#d4be98",
+	"#8ec07c",
+	"#ebdbb2",
 
 	[255] = 0,
 
 	/* more colors can be added after 255 to use with DefaultXX */
-	"#d4be98", /* 256: cursor */
+	"#ebdbb2", /* 256: cursor */
 	"#282828", /* 257: reverse cursor */
-	"#d4be98", /* 258: default foreground colour */
+	"#ebdbb2", /* 258: default foreground colour */
 	"#282828", /* 259: default background colour */
 };
 

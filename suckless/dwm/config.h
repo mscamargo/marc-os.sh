@@ -13,12 +13,12 @@ static const int topbar             = 1;        /* 0 means bottom bar */
 static const char *fonts[]          = { "JetBrainsMono Nerd Font:size=11" };
 static const char dmenufont[]       = "JetBrainsMono Nerd Font:size=12";
 
-/* gruvbox (Omarchy palette) */
+/* gruvbox (classic palette) */
 static const char col_bg[]          = "#282828";
 static const char col_bg_light[]    = "#3c3836";
 static const char col_sel[]         = "#504945";
-static const char col_fg[]          = "#d4be98";
-static const char col_accent[]      = "#7daea3";
+static const char col_fg[]          = "#ebdbb2";
+static const char col_accent[]      = "#83a598";
 
 static const char *colors[][3]      = {
 	/*               fg          bg          border   */

@@ -3,8 +3,8 @@
 
 # gruvbox colors on the linux console
 if [[ $TERM == linux ]]; then
-	_c=(282828 ea6962 a9b665 d8a657 7daea3 d3869b 89b482 d4be98
-	    665c54 ea6962 a9b665 d8a657 7daea3 d3869b 89b482 d4be98)
+	_c=(282828 cc241d 98971a d79921 458588 b16286 689d6a a89984
+	    928374 fb4934 b8bb26 fabd2f 83a598 d3869b 8ec07c ebdbb2)
 	for i in "${!_c[@]}"; do printf '\e]P%X%s' "$i" "${_c[$i]}"; done
 	unset _c i
 	clear
