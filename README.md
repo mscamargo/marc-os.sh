@@ -95,6 +95,17 @@ Patches already applied: dwm `attachbottom`, `pertag`, `hide_vacant_tags`,
   glamor runs OpenGL in software (llvmpipe) and costs ~40 MB. **Delete that
   file on real hardware with a GPU.**
 
+## Measured
+
+| VM RAM | `free -m` used (idle, one terminal) |
+|---|---|
+| 1 GB | 144 MB |
+| 256 MB | 137 MB (boots straight to dwm) |
+
+The VM uses plain OVMF (UEFI without Secure Boot). The Secure Boot build needs
+SMM, which reserves 64 MB of guest RAM, and at 256 MB systemd-boot then can't
+load the kernel.
+
 ## Layout
 
 ```

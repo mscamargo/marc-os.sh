@@ -27,7 +27,10 @@ rm -f "$DIR/$VM.qcow2" "$DIR/serial.log"
 
 args=(
 	--name "$VM" --memory "$RAM" --vcpus "$CPUS" --osinfo archlinux
-	--boot uefi,hd,cdrom
+	# plain OVMF, not the Secure Boot build: that one needs SMM, whose TSEG takes
+	# 64 MB of guest RAM, and then a 256 MB VM can't even load the kernel
+	--boot uefi,hd,cdrom,firmware.feature0.name=secure-boot,firmware.feature0.enabled=no,firmware.feature1.name=enrolled-keys,firmware.feature1.enabled=no
+	--features smm.state=off
 	--disk "path=$DIR/$VM.qcow2,size=$DISK_GB,format=qcow2,bus=virtio"
 	--disk "path=$ISO,device=cdrom,readonly=on"
 	--network type=user,model=virtio
