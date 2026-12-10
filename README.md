@@ -7,6 +7,22 @@ classic gruvbox palette. It uses **under 256 MB of RAM** after login (the
 One script goes from the Arch live ISO to a riced desktop, so you can reinstall
 as often as you like.
 
+## Philosophy
+
+marc-os follows the [suckless](https://suckless.org/philosophy/) ideas of
+minimalism, with an equal focus on resource efficiency:
+
+- **Simple:** few features, few dependencies, nothing running that you
+  didn't ask for.
+- **Clear:** small code and config you can read end to end, configured by
+  editing source (`config.h`), not through layers of settings.
+- **Frugal:** every package, daemon and megabyte has to earn its place.
+- **Efficient:** low RAM, CPU and startup time, checked by measuring, not
+  assumed.
+
+When simplicity and efficiency pull in different directions, measure first.
+Give up simplicity only when the numbers show it's worth it.
+
 ## Install in the VM
 
 ```sh
