@@ -1,4 +1,9 @@
 # marc-os bashrc
+
+# before the interactive check, so `ssh host cmd` and agents find them too:
+# Claude Code (~/.local/bin) and the tools mise installed (shims)
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+
 [[ $- != *i* ]] && return
 
 # gruvbox colors on the linux console
@@ -22,6 +27,8 @@ alias ll='ls -lh' la='ls -lAh'
 alias grep='grep --color=auto'
 alias v='nvim' vim='nvim'
 alias mem='free -m'
+
+command -v mise >/dev/null && eval "$(mise activate bash)"
 
 [[ -r /usr/share/bash-completion/bash_completion ]] && . /usr/share/bash-completion/bash_completion
 

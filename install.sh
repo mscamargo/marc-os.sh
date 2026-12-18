@@ -3,13 +3,13 @@
 #
 # Boot the Arch live ISO (UEFI), then:
 #
-#   curl -fsSL http://10.0.2.2:8000/install.sh | bash
+#   curl -fsSL http://$(ip route | awk '/default/{print $3}'):8000/install.sh | bash
 #
-# (10.0.2.2 is the host as seen from a QEMU user-network guest; vm/serve.sh
-# serves this repo there.) THIS WIPES $DISK.
+# (A VM on passt networking reaches the host's localhost at its default
+# gateway; vm/serve.sh serves this repo there.) THIS WIPES $DISK.
 #
 # Every setting below can be overridden from the environment, e.g.
-#   DISK=/dev/nvme0n1 WITH_BROWSER=1 bash install.sh
+#   DISK=/dev/nvme0n1 bash install.sh
 # MARC_PASSWORD skips the password prompt (for unattended test runs).
 set -euo pipefail
 
@@ -18,9 +18,9 @@ NEW_HOSTNAME=${NEW_HOSTNAME:-marc-os}
 USERNAME=${USERNAME:-mscamargo}
 TIMEZONE=${TIMEZONE:-America/Sao_Paulo}
 LOCALE=${LOCALE:-en_US.UTF-8}
-MARC_SRC=${MARC_SRC:-http://10.0.2.2:8000/marc-os.tar.gz}
+MARC_HOST=${MARC_HOST:-$(ip -4 route show default | awk '{print $3; exit}')}
+MARC_SRC=${MARC_SRC:-http://$MARC_HOST:8000/marc-os.tar.gz}
 AUTO_POWEROFF=${AUTO_POWEROFF:-0}
-export WITH_BROWSER=${WITH_BROWSER:-0}
 
 # gruvbox palette for the kernel console (colors from the first boot message)
 PALETTE=(282828 cc241d 98971a d79921 458588 b16286 689d6a a89984
@@ -137,7 +137,7 @@ REPO_IN=/home/$USERNAME/marc-os
 mkdir -p "/mnt$REPO_IN"
 cp -rT "$SRC_DIR" "/mnt$REPO_IN"
 rm -rf "/mnt$REPO_IN/iso" "/mnt$REPO_IN"/vm/*.qcow2
-arch-chroot /mnt env WITH_BROWSER="$WITH_BROWSER" bash "$REPO_IN/rice.sh" "$USERNAME"
+arch-chroot /mnt bash "$REPO_IN/rice.sh" "$USERNAME"
 arch-chroot /mnt chown -R "$USERNAME:" "$REPO_IN"
 
 # resolv.conf is bind-mounted inside arch-chroot, so link it from outside

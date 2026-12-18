@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "defaultMode": "auto",
+    "deny": [
+      "Bash(gcloud * deploy *)",
+      "Bash(gcloud * delete *)",
+      "Bash(gcloud * add-iam-policy-binding *)",
+      "Bash(gcloud * remove-iam-policy-binding *)",
+      "Bash(gcloud * set-iam-policy *)",
+      "Bash(gcloud secrets versions access *)",
+      "Bash(deploy/*)",
+      "Bash(./deploy/*)",
+      "Bash(*/deploy/*.sh*)"
+    ]
+  }
+}

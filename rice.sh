@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# marc-os rice: packages, suckless builds, system config and dotfiles.
+# marc-os rice: packages, suckless builds, dev tools, system config and dotfiles.
 #
 # Run as root, either inside the installer's chroot (install.sh does this) or
 # on an already installed Arch system to re-apply the rice:
@@ -10,7 +10,6 @@
 set -euo pipefail
 
 USERNAME=${1:?usage: rice.sh <username>}
-WITH_BROWSER=${WITH_BROWSER:-0}
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 PACKAGES=(
@@ -19,11 +18,18 @@ PACKAGES=(
 	# suckless build dependencies
 	base-devel libx11 libxft libxinerama freetype2 fontconfig
 	# fonts
-	ttf-jetbrains-mono-nerd terminus-font
+	ttf-jetbrains-mono-nerd terminus-font noto-fonts noto-fonts-emoji
 	# tools
 	git curl neovim lf btop man-db man-pages less bash-completion
+	jq ripgrep fd unzip shellcheck
+	# dev: remote access, containers, runtimes, cloud
+	openssh spice-vdagent docker docker-compose docker-buildx mise github-cli
+	postgresql-libs
 )
-((WITH_BROWSER)) && PACKAGES+=(firefox)
+# From the AUR, built with yay
+AUR_PACKAGES=(google-chrome google-cloud-cli)
+# Language runtimes and CLIs for the user, installed with mise
+MISE_TOOLS=(node@lts bun python pnpm npm:skills)
 
 # The suckless tools live in their own repos, each pinned to a commit. To bump
 # one, push to its repo and paste the new commit here.
@@ -48,7 +54,10 @@ HOME_DIR=$(getent passwd "$USERNAME" | cut -d: -f6)
 log "Installing packages"
 pacman -S --needed --noconfirm "${PACKAGES[@]}"
 
-as_user() { runuser -u "$USERNAME" -- "$@"; }
+as_user() {
+	runuser -u "$USERNAME" -- env HOME="$HOME_DIR" USER="$USERNAME" \
+		PATH="$HOME_DIR/.local/bin:$PATH" "$@"
+}
 
 if [[ -n $SUCKLESS_SRC ]]; then
 	log "Building suckless tools from $SUCKLESS_SRC"
@@ -74,14 +83,48 @@ for tool in dwm st dmenu slstatus; do
 	as_user make -C "$src" clean >/dev/null
 done
 
+# yay and makepkg call sudo, which asks for a password: allow it without one
+# until this script ends
+NOPASSWD=/etc/sudoers.d/00-rice-nopasswd
+trap 'rm -f "$NOPASSWD"' EXIT
+echo "$USERNAME ALL=(ALL:ALL) NOPASSWD: ALL" >"$NOPASSWD"
+chmod 0440 "$NOPASSWD"
+
+if ! command -v yay >/dev/null; then
+	log "Installing yay"
+	# as in https://github.com/Jguer/yay#installation (the prebuilt yay-bin)
+	src=$HOME_DIR/.local/src/yay-bin
+	rm -rf "$src"
+	as_user mkdir -p "$HOME_DIR/.local/src"
+	as_user git clone -q https://aur.archlinux.org/yay-bin.git "$src"
+	as_user bash -c 'cd "$1" && makepkg -si --noconfirm --needed' _ "$src"
+	rm -rf "$src"
+fi
+
+log "Installing AUR packages: ${AUR_PACKAGES[*]}"
+as_user yay -S --needed --noconfirm --answerdiff None --answerclean None \
+	--removemake "${AUR_PACKAGES[@]}"
+
+log "Installing Claude Code"
+as_user bash -c 'curl -fsSL https://claude.ai/install.sh | bash'
+
+log "Installing ${MISE_TOOLS[*]} with mise"
+as_user mise use --global --yes "${MISE_TOOLS[@]}"
+
 log "Applying system config"
 cp -rT --no-preserve=ownership "$REPO/rootfs" /
 chmod 0440 /etc/sudoers.d/wheel
-systemctl enable systemd-networkd.service systemd-resolved.service systemd-timesyncd.service
+systemctl enable systemd-networkd.service systemd-resolved.service systemd-timesyncd.service \
+	sshd.service docker.socket
+usermod -aG docker "$USERNAME"
 
 log "Installing dotfiles for $USERNAME"
 cp -rT --no-preserve=ownership "$REPO/dotfiles" "$HOME_DIR"
 chmod +x "$HOME_DIR/.xinitrc"
 chown -R "$USERNAME:" "$HOME_DIR"
+if [[ -d $HOME_DIR/.ssh ]]; then
+	chmod 0700 "$HOME_DIR/.ssh"
+	chmod 0600 "$HOME_DIR"/.ssh/authorized_keys 2>/dev/null || true
+fi
 
 log "Rice applied. Log in on tty1 to start dwm."

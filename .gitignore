@@ -4,3 +4,4 @@ vm/*.qcow2
 vm/*.log
 vm/screens/
 vm/boot/
+dotfiles/.ssh/
