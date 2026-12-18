@@ -101,7 +101,7 @@ environment:
 
 | What | How it's installed |
 |---|---|
-| Docker (+ compose, buildx), GitHub CLI, mise, jq, ripgrep, fd, shellcheck, psql, OpenSSH, spice-vdagent | pacman |
+| Docker (+ compose, buildx), GitHub CLI, mise, jq, ripgrep, fd, shellcheck, pgcli, OpenSSH, spice-vdagent | pacman |
 | [yay](https://github.com/Jguer/yay) (`yay-bin`), then Google Chrome and the Google Cloud CLI | AUR |
 | Claude Code | its native installer, in `~/.local/bin` (updates itself) |
 | Node (LTS), Bun, Python, pnpm and [`skills`](https://skills.sh) | mise, globally for the user |

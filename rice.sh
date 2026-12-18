@@ -24,7 +24,7 @@ PACKAGES=(
 	jq ripgrep fd unzip shellcheck
 	# dev: remote access, containers, runtimes, cloud
 	openssh spice-vdagent docker docker-compose docker-buildx mise github-cli
-	postgresql-libs
+	pgcli
 )
 # From the AUR, built with yay
 AUR_PACKAGES=(google-chrome google-cloud-cli)
