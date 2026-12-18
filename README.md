@@ -4,8 +4,10 @@ A bare-bones riced Arch Linux: dwm, st, dmenu and slstatus, themed with the
 classic gruvbox palette. It uses **under 256 MB of RAM** after login (the
 `used` column of `free -m`, idle with one terminal open).
 
-One script goes from the Arch live ISO to a riced desktop, so you can reinstall
-as often as you like.
+One script goes from the Arch live ISO to a riced desktop with a full dev
+toolbox (Docker, Google Chrome, Microsoft Edge, gcloud, Claude Code, mise), so you can reinstall
+as often as you like. The dev tools cost nothing at idle: Docker starts on
+first use.
 
 ## Philosophy
 
@@ -28,24 +30,54 @@ Give up simplicity only when the numbers show it's worth it.
 ```sh
 vm/serve.sh                  # terminal 1: serves this repo to the VM
 vm/create-vm.sh              # terminal 2: creates the VM and boots the ISO
-virt-viewer -c qemu:///session marc-os
+vm/view.sh                   # opens the VM's screen
 ```
 
-In the live ISO shell:
-
-```sh
-curl -fsSL http://10.0.2.2:8000/install.sh | bash
-```
+In the live ISO shell, run the `curl … | bash` line that `create-vm.sh`
+printed. The VM reaches the host's `serve.sh` at the host's default gateway
+address (see *Networking* below).
 
 The installer asks for your password once, then runs unattended. When it
-finishes, run `poweroff`, then `virsh -c qemu:///session start marc-os` and
-log in on tty1. dwm starts automatically.
+finishes, run `poweroff`, then `vm/view.sh` and log in on tty1. dwm starts
+automatically.
 
 To reinstall from scratch, run `vm/destroy-vm.sh` and repeat.
 
-**Fully unattended (testing):** `MARC_PASSWORD=... vm/serve.sh`, then
+**Fully unattended:** `MARC_PASSWORD=... vm/serve.sh`, then
 `vm/create-vm.sh --auto`. The VM powers off when the install is done, and the
-log is in `vm/serial.log`.
+log is in `vm/<name>.serial.log`.
+
+### More than one VM
+
+Every `vm/` script takes `VM=<name>`, so each VM is one command line to rebuild.
+For example, a 4 GB dev VM named `work`, reachable by SSH on port 2222:
+
+```sh
+NEW_HOSTNAME=work MARC_PASSWORD=... vm/serve.sh
+VM=work RAM=4096 CPUS=2 DISK_GB=60 SSH_PORT=2222 vm/create-vm.sh --auto
+# when it powers off:
+VM=work vm/view.sh
+```
+
+`create-vm.sh` settings: `VM` (`marc-os`), `RAM` in MB (`1024`), `CPUS` (`2`),
+`DISK_GB` (`20`; the disk is sparse, so it only uses what's written) and
+`SSH_PORT` (off).
+
+### Networking, SSH and the desktop
+
+The VM uses [passt](https://passt.top) networking: it shares the host's
+address and connections, and reaches the host's `localhost` at the host's
+default gateway address. Nothing is exposed to your LAN.
+
+- **SSH:** with `SSH_PORT`, the host's `127.0.0.1:$SSH_PORT` forwards to the
+  VM's port 22, so `ssh -p 2222 $USER@127.0.0.1` works, as does a Herdr
+  machine (`herdr machine add`). `serve.sh` installs your
+  `~/.ssh/id_ed25519.pub` (or `SSH_PUBKEY=...`) as the only way in: passwords
+  and root login are off.
+- **Desktop:** `vm/view.sh` starts the VM if needed and opens its screen in
+  `virt-viewer`, over SPICE, through a local socket. Closing the window leaves
+  the VM running. `spice-vdagent` shares the clipboard with the host and resizes
+  the VM's screen to the window.
 
 The VM uses the libvirt *user session* (`qemu:///session`), so it runs as you
 and needs no root, firewall rules or permission changes. To see it in
@@ -63,8 +95,25 @@ environment:
 | `USERNAME` | `mscamargo` |
 | `TIMEZONE` | `America/Sao_Paulo` |
 | `LOCALE` | `en_US.UTF-8` |
-| `WITH_BROWSER` | `0` (`1` adds Firefox) |
 | `MARC_PASSWORD` | prompt |
+
+## Dev tools
+
+| What | How it's installed |
+|---|---|
+| Docker (+ compose, buildx), GitHub CLI, mise, jq, ripgrep, fd, rsync, shellcheck, pgcli, OpenSSH, spice-vdagent | pacman |
+| [yay](https://github.com/Jguer/yay) (`yay-bin`), then Google Chrome, Microsoft Edge and the Google Cloud CLI | AUR |
+| Claude Code | its native installer, in `~/.local/bin` (updates itself) |
+| Node (LTS), Bun, Python, pnpm and [`skills`](https://skills.sh) | mise, globally for the user |
+
+Your user is in the `docker` group, which is root-equivalent. `sudo` still
+asks for your password. While `rice.sh` runs, it allows sudo without one, so
+that yay can build in the chroot, and removes that rule when it ends.
+
+Microsoft Edge is the default browser (`~/.config/mimeapps.list` and
+`$BROWSER`). The logins are yours to do, once, from a terminal on the VM's
+desktop, so the browser opens in the VM: `claude`, `gcloud auth login`,
+`gcloud auth application-default login` and `gh auth login`.
 
 ## Keys
 
@@ -132,8 +181,9 @@ keep working.
 
 | VM RAM | `free -m` used (idle, one terminal) |
 |---|---|
-| 1 GB | 144 MB |
-| 256 MB | 137 MB (boots straight to dwm) |
+| 1 GB | 144 MB (before the dev tools) |
+| 256 MB | 137 MB (boots straight to dwm, before the dev tools) |
+| 4 GB | 199 MB (with the dev tools; Docker not started) |
 
 The VM uses plain OVMF (UEFI without Secure Boot). The Secure Boot build needs
 SMM, which reserves 64 MB of guest RAM, and at 256 MB systemd-boot then can't
@@ -144,9 +194,9 @@ load the kernel.
 ```
 install.sh   live ISO → partitions → pacstrap → config → bootloader → rice.sh
 rice.sh      packages, pinned suckless builds, rootfs/ and dotfiles/ (re-runnable)
-rootfs/      files copied to / (keyboard, network, journald, sudo, issue)
-dotfiles/    files copied to ~ (bash, xinitrc, nvim, lf, btop)
-vm/          host helpers: serve, create/destroy VM, screenshot, type keys
+rootfs/      files copied to / (keyboard, network, journald, sudo, sshd)
+dotfiles/    files copied to ~ (bash, xinitrc, nvim, lf, btop, default browser, Claude Code status line)
+vm/          host helpers: serve, create/view/destroy VM, screenshot, type keys
 iso/         the Arch ISO (git-ignored)
 ```
 

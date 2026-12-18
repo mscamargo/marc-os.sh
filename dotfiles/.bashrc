@@ -1,4 +1,11 @@
 # marc-os bashrc
+
+# before the interactive check, so scripts that source this file find them
+# too: Claude Code (~/.local/bin) and the tools mise installed (shims)
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+# CLIs that open a browser (gcloud, gh) read $BROWSER before xdg-open
+export BROWSER=microsoft-edge-stable
+
 [[ $- != *i* ]] && return
 
 # gruvbox colors on the linux console
@@ -22,6 +29,8 @@ alias ll='ls -lh' la='ls -lAh'
 alias grep='grep --color=auto'
 alias v='nvim' vim='nvim'
 alias mem='free -m'
+
+command -v mise >/dev/null && eval "$(mise activate bash)"
 
 [[ -r /usr/share/bash-completion/bash_completion ]] && . /usr/share/bash-completion/bash_completion
 
