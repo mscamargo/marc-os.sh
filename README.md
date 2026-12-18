@@ -195,7 +195,7 @@ load the kernel.
 install.sh   live ISO → partitions → pacstrap → config → bootloader → rice.sh
 rice.sh      packages, pinned suckless builds, rootfs/ and dotfiles/ (re-runnable)
 rootfs/      files copied to / (keyboard, network, journald, sudo, sshd)
-dotfiles/    files copied to ~ (bash, xinitrc, nvim, lf, btop, default browser)
+dotfiles/    files copied to ~ (bash, xinitrc, nvim, lf, btop, default browser, Claude Code status line)
 vm/          host helpers: serve, create/view/destroy VM, screenshot, type keys
 iso/         the Arch ISO (git-ignored)
 ```
