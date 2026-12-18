@@ -1,0 +1,6 @@
+# marc-os: Microsoft Edge opens links (xdg-open, and CLI logins that use it)
+[Default Applications]
+x-scheme-handler/http=microsoft-edge.desktop
+x-scheme-handler/https=microsoft-edge.desktop
+text/html=microsoft-edge.desktop
+application/xhtml+xml=microsoft-edge.desktop

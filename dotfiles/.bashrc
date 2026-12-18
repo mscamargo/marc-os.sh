@@ -1,8 +1,10 @@
 # marc-os bashrc
 
-# before the interactive check, so `ssh host cmd` and agents find them too:
-# Claude Code (~/.local/bin) and the tools mise installed (shims)
+# before the interactive check, so scripts that source this file find them
+# too: Claude Code (~/.local/bin) and the tools mise installed (shims)
 export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+# CLIs that open a browser (gcloud, gh) read $BROWSER before xdg-open
+export BROWSER=microsoft-edge-stable
 
 [[ $- != *i* ]] && return
 

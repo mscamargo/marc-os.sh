@@ -110,8 +110,9 @@ Your user is in the `docker` group, which is root-equivalent. `sudo` still
 asks for your password. While `rice.sh` runs, it allows sudo without one, so
 that yay can build in the chroot, and removes that rule when it ends.
 
-The logins are yours to do, once, from a terminal on the VM's desktop, so the
-browser opens in the VM: `claude`, `gcloud auth login`,
+Microsoft Edge is the default browser (`~/.config/mimeapps.list` and
+`$BROWSER`). The logins are yours to do, once, from a terminal on the VM's
+desktop, so the browser opens in the VM: `claude`, `gcloud auth login`,
 `gcloud auth application-default login` and `gh auth login`.
 
 ## Keys
@@ -194,7 +195,7 @@ load the kernel.
 install.sh   live ISO → partitions → pacstrap → config → bootloader → rice.sh
 rice.sh      packages, pinned suckless builds, rootfs/ and dotfiles/ (re-runnable)
 rootfs/      files copied to / (keyboard, network, journald, sudo, sshd)
-dotfiles/    files copied to ~ (bash, xinitrc, nvim, lf, btop)
+dotfiles/    files copied to ~ (bash, xinitrc, nvim, lf, btop, default browser)
 vm/          host helpers: serve, create/view/destroy VM, screenshot, type keys
 iso/         the Arch ISO (git-ignored)
 ```
