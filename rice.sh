@@ -27,7 +27,7 @@ PACKAGES=(
 	pgcli
 )
 # From the AUR, built with yay
-AUR_PACKAGES=(google-chrome google-cloud-cli)
+AUR_PACKAGES=(google-chrome microsoft-edge-stable-bin google-cloud-cli)
 # Language runtimes and CLIs for the user, installed with mise
 MISE_TOOLS=(node@lts bun python pnpm npm:skills)
 

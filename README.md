@@ -5,7 +5,7 @@ classic gruvbox palette. It uses **under 256 MB of RAM** after login (the
 `used` column of `free -m`, idle with one terminal open).
 
 One script goes from the Arch live ISO to a riced desktop with a full dev
-toolbox (Docker, Google Chrome, gcloud, Claude Code, mise), so you can reinstall
+toolbox (Docker, Google Chrome, Microsoft Edge, gcloud, Claude Code, mise), so you can reinstall
 as often as you like. The dev tools cost nothing at idle: Docker starts on
 first use.
 
@@ -102,7 +102,7 @@ environment:
 | What | How it's installed |
 |---|---|
 | Docker (+ compose, buildx), GitHub CLI, mise, jq, ripgrep, fd, rsync, shellcheck, pgcli, OpenSSH, spice-vdagent | pacman |
-| [yay](https://github.com/Jguer/yay) (`yay-bin`), then Google Chrome and the Google Cloud CLI | AUR |
+| [yay](https://github.com/Jguer/yay) (`yay-bin`), then Google Chrome, Microsoft Edge and the Google Cloud CLI | AUR |
 | Claude Code | its native installer, in `~/.local/bin` (updates itself) |
 | Node (LTS), Bun, Python, pnpm and [`skills`](https://skills.sh) | mise, globally for the user |
 
