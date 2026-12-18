@@ -21,7 +21,7 @@ PACKAGES=(
 	ttf-jetbrains-mono-nerd terminus-font noto-fonts noto-fonts-emoji
 	# tools
 	git curl neovim lf btop man-db man-pages less bash-completion
-	jq ripgrep fd unzip shellcheck
+	jq ripgrep fd unzip rsync shellcheck
 	# dev: remote access, containers, runtimes, cloud
 	openssh spice-vdagent docker docker-compose docker-buildx mise github-cli
 	pgcli
