@@ -110,14 +110,6 @@ Your user is in the `docker` group, which is root-equivalent. `sudo` still
 asks for your password. While `rice.sh` runs, it allows sudo without one, so
 that yay can build in the chroot, and removes that rule when it ends.
 
-**Claude Code** gets machine-wide settings in
-`/etc/claude-code/managed-settings.json`, which only root can change: auto mode
-is the default permission mode, and Bash commands that deploy, delete, change
-IAM or read secrets in Google Cloud (`gcloud … deploy/delete/…-iam-policy…`,
-`gcloud secrets versions access`, `deploy/*` scripts) are denied. That's a
-guardrail against mistakes, not a security boundary: a rule only matches the
-command as written.
-
 The logins are yours to do, once, from a terminal on the VM's desktop, so the
 browser opens in the VM: `claude`, `gcloud auth login`,
 `gcloud auth application-default login` and `gh auth login`.
@@ -201,7 +193,7 @@ load the kernel.
 ```
 install.sh   live ISO → partitions → pacstrap → config → bootloader → rice.sh
 rice.sh      packages, pinned suckless builds, rootfs/ and dotfiles/ (re-runnable)
-rootfs/      files copied to / (keyboard, network, journald, sudo, sshd, Claude Code)
+rootfs/      files copied to / (keyboard, network, journald, sudo, sshd)
 dotfiles/    files copied to ~ (bash, xinitrc, nvim, lf, btop)
 vm/          host helpers: serve, create/view/destroy VM, screenshot, type keys
 iso/         the Arch ISO (git-ignored)
